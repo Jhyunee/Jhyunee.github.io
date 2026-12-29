@@ -83,8 +83,18 @@ section:target h2 { justify-self: start; align-self: start; background: linear-g
 .stage { position: relative; max-width: 60rem; margin: 0 auto; }
 .stage svg { position: relative; display: block; width: 100%; height: auto; }
 .stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage img[data-state] { opacity: 0; transition: opacity .3s ease; will-change: opacity; }
-.stage img.show { opacity: 1; }
+.stage img[data-state] { opacity: 0; transition: opacity .45s ease; will-change: opacity; }
+.stage .show { opacity: 1 !important; }
+.grow { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+.grow g > g { transition: transform .6s cubic-bezier(.3, 0, .2, 1); }
+.grow.show .leaf > g { transform: scale(1.2); }
+.grow.show .fruit > g { transform: scale(1.1); }
+.grow .blade { fill: #f0e2f8; stroke: var(--link); stroke-width: .8; stroke-linejoin: round; }
+.grow .fruit .blade { fill: #e8d5f4; stroke-width: 1; }
+.grow path:not(.blade) { fill: none; stroke: #8a58ad; stroke-width: .5; stroke-linecap: round; }
+.grow .vein { stroke-width: .6; }
+.grow .rib { stroke-width: .8; }
+.grow .fruit .rib { stroke-width: 1; }
 .tree text { font: 400 15px var(--sans); fill: var(--soft); text-anchor: middle; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
 .tree .name { font-weight: 600; font-size: 16px; fill: var(--ink); }
 .tree .topic text { font: 700 17px var(--serif); fill: var(--link); }
@@ -94,7 +104,7 @@ section:target h2 { justify-self: start; align-self: start; background: linear-g
 .tree a:hover { background: none; }
 .tree .grab { fill: none; stroke: transparent; stroke-width: 34; pointer-events: stroke; }
 .tree .topic.off, .tree .paper.off { opacity: .3; }
-.tree .topic, .tree .paper { transition: opacity .25s; }
+.tree .topic, .tree .paper { transition: opacity .45s ease; }
 .tree :focus-visible text { text-decoration: underline; text-underline-offset: 4px; }
 .tree-caption { font: 400 0.9375rem/1.7 var(--serif); max-width: 41.25rem; min-height: 5.1em; margin: 0.625rem auto 0; text-align: center; color: var(--soft); text-wrap: balance; transition: opacity .22s ease, transform .22s ease; }
 .tree-caption.swap { opacity: 0; transform: translateY(0.3125rem); transition-duration: .16s; }

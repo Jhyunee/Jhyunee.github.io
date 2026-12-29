@@ -114,7 +114,7 @@ function drawTree(layout) {
     else if (big) leaves.push(leaf(e[0], e[1], bend + rand(-.3, .3), rand(19, 25) * k ** .4, key));
   }
 
-  const [W, H] = layout.size, k = layout.scale, hits = [], links = [], fruits = [];
+  const [W, H] = layout.size, k = layout.scale, hits = [], links = [], fruits = [], grow = [];
   branch(layout.leader, 8 * k, .5, 'rest');
   leaves.push(leaf(...layout.leader[3], -1.75, 15 * k ** .4, 'rest'));
   layout.leaderTwigs.forEach(([t, s, l, big]) => twig(layout.leader, t, s, l, 3 * k, 'rest', 1, big));
@@ -136,6 +136,9 @@ function drawTree(layout) {
         + '<rect x="' + (end[0] - 62) + '" y="' + (end[1] - 72) + '" width="124" height="86" fill="transparent"/>'
         + '<text x="' + end[0] + '" y="' + (end[1] - 56) + '"><tspan class="name">' + paper.name + '</tspan><tspan x="' + end[0] + '" dy="17">' + paper.venue + '</tspan></text></a>');
     });
+    // The topic's own leaves, drawn live in purple so they can grow when it is highlighted.
+    grow.push('<g class="grow" data-state="' + topic.key + '">' + leaves.filter(l => l.includes(tag(topic.key))).join('').replaceAll(tag(topic.key), '')
+      + fruits.slice(-Math.min(3, topic.papers.length)).join('').replaceAll(tag(topic.key), '').replaceAll(' class="paper"', '').replaceAll(' filter="url(#grain)"', '') + '</g>');
     const tw = Math.max(...topic.label.map(s => s.length)) * 9.5; // tap area around the label
     hits.push('<g class="topic" role="button" tabindex="0" aria-pressed="false" data-t="' + topic.key + '" aria-label="' + topic.label.join(' ') + '"><path class="grab" d="' + grab + '"/>'
       + '<rect x="' + (g.at[0] - tw * { start: 0, middle: .5, end: 1 }[g.anchor] - 6) + '" y="' + (g.at[1] - 20) + '" width="' + (tw + 12) + '" height="' + (topic.label.length * 21 + 10) + '" fill="transparent"/>'
@@ -159,7 +162,7 @@ function drawTree(layout) {
     + '<g class="outline" filter="url(#pencil)">' + outline.join('') + '</g>'
     + '<g class="fill">' + fill.join('') + '</g>'
     + '<g class="bark" filter="url(#pencil)">' + bark.join('') + '</g><g class="ground" filter="url(#pencil)">' + ground.join('') + '</g><g>' + leaves.join('') + '</g>' + fruits.join('') + '</svg>';
-  const labels = open + ' role="group" aria-label="Research topics and papers drawn as a tree">' + hits.join('') + links.join('') + '</svg>';
+  const labels = open + ' role="group" aria-label="Research topics and papers drawn as a tree">' + grow.join('') + hits.join('') + links.join('') + '</svg>';
   return { art, labels };
 }
 
@@ -201,7 +204,7 @@ function show(key, paperId) {
     el.classList.toggle('on', !!on);
     el.classList.toggle('off', !!topic && !on);
   });
-  box.querySelectorAll('img[data-state]').forEach(img => img.classList.toggle('show', !!topic && img.dataset.state === key));
+  box.querySelectorAll('[data-state]').forEach(el => el.classList.toggle('show', !!topic && el.dataset.state === key));
   if (!topic) return say(hint);
   const strong = document.createElement('strong');
   strong.textContent = paper ? paper.title : topic.label.join(' ');
@@ -226,7 +229,7 @@ box.addEventListener('keydown', e => { const el = e.target.closest('.topic'); if
 
 const small = matchMedia('(max-width: 720px)');
 const render = () => {
-  const name = small.matches ? 'narrow' : 'wide', picture = state => '<img src="tree/' + name + '-' + state + '.webp?v=1" alt="" decoding="async"';
+  const name = small.matches ? 'narrow' : 'wide', picture = state => '<img src="tree/' + name + '-' + state + '.webp?v=2" alt="" decoding="async"';
   box.innerHTML = '<div class="stage">' + picture('rest') + '>' + TOPICS.map(t => picture(t.key) + ' data-state="' + t.key + '">').join('') + drawTree(LAYOUTS[name]).labels + '</div>';
   show(pinned);
 };

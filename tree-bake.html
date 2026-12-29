@@ -11,6 +11,8 @@
 body { margin: 0; background: #fff; }
 .tree svg { display: block; width: 100%; }
 .tree .paper.off { opacity: .3; }
+/* The page draws the highlighted topic's leaves itself, so they can grow. */
+.tree .leaf.on, .tree .paper.on { visibility: hidden; }
 :root { --link: #6a3d8c; }
 .tree .outline path { fill: none; stroke: #85788b; stroke-width: 2.4; stroke-linejoin: round; }
 .tree .fill path { fill: #fdfbfe; }
@@ -38,7 +40,7 @@ body { margin: 0; background: #fff; }
 </head>
 <body>
 <div class="tree"></div>
-<script src="tree.js?v=4"></script>
+<script src="tree.js?v=5"></script>
 <script>
 const q = new URLSearchParams(location.search), layout = q.get('layout') || 'wide', state = q.get('state') || 'rest';
 const tree = document.querySelector('.tree');
