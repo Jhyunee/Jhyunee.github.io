@@ -161,7 +161,22 @@ function drawTree(layout) {
 
 const box = document.querySelector('.tree'), caption = document.querySelector('.tree-caption');
 const hint = caption.textContent;
-let pinned = null;
+let pinned = null, leaving, swapping, nextCaption;
+
+// Fades the caption out, changes the text, and fades it back in.
+function say(...nodes) {
+  const text = nodes.map(n => n.textContent ?? n).join('|');
+  if (text === caption.dataset.text) return;
+  caption.dataset.text = text;
+  nextCaption = nodes;
+  caption.classList.add('swap');
+  swapping ??= setTimeout(() => {
+    swapping = undefined;
+    caption.replaceChildren(...nextCaption);
+    caption.classList.remove('swap');
+  }, 170);
+}
+caption.dataset.text = hint;
 
 // For example: "1 International & 2 Domestic papers, 1 Patent"
 function summary({ papers, also = {} }) {
@@ -174,6 +189,7 @@ function summary({ papers, also = {} }) {
 }
 
 function show(key, paperId) {
+  clearTimeout(leaving);
   const topic = TOPICS.find(t => t.key === key), paper = topic && topic.papers.find(p => p.id === paperId);
   box.querySelectorAll('[data-t]').forEach(el => {
     const on = topic && el.dataset.t === key && !(paper && el.dataset.p && el.dataset.p !== paperId);
@@ -181,22 +197,23 @@ function show(key, paperId) {
     el.classList.toggle('off', !!topic && !on);
   });
   box.classList.toggle('active', !!topic);
-  caption.replaceChildren();
-  if (!topic) { caption.textContent = hint; return; }
+  if (!topic) return say(hint);
   const strong = document.createElement('strong');
   strong.textContent = paper ? paper.title : topic.label.join(' ');
-  if (paper) caption.append(strong, ', ' + paper.venue);
-  else caption.append(strong, document.createElement('br'), summary(topic));
+  if (paper) say(strong, ', ' + paper.venue);
+  else say(strong, document.createElement('br'), summary(topic));
 }
 const reset = () => show(pinned);
+// A short wait, so crossing a gap between branches does not flash the resting state.
+const leave = () => { clearTimeout(leaving); leaving = setTimeout(reset, 120); };
 function pin(key) {
   pinned = pinned === key ? null : key;
   box.querySelectorAll('.topic').forEach(el => el.setAttribute('aria-pressed', el.dataset.t === pinned));
   show(pinned);
 }
 const target = e => e.target.closest('.topic, .paper');
-box.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = target(e); el ? show(el.dataset.t, el.dataset.p) : reset(); });
-box.addEventListener('pointerleave', reset);
+box.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = target(e); el ? show(el.dataset.t, el.dataset.p) : leave(); });
+box.addEventListener('pointerleave', leave);
 box.addEventListener('focusin', e => { const el = target(e); if (el && el.matches(':focus-visible')) show(el.dataset.t, el.dataset.p); });
 box.addEventListener('focusout', reset);
 box.addEventListener('click', e => { const el = e.target.closest('.topic'); if (el) pin(el.dataset.t); else if (!e.target.closest('.paper') && pinned) pin(pinned); });
