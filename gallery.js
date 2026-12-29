@@ -21,9 +21,13 @@ document.addEventListener('click', e => {
     viewer.querySelector('img').src = img.src;
     viewer.querySelector('img').alt = img.alt;
     viewer.querySelector('p').textContent = photo.closest('li').querySelector('p').innerText.replace('\n', '  ');
+    viewer.classList.toggle('mouse', e.detail > 0); // detail is 0 when opened from the keyboard
     viewer.showModal();
   } else if (viewer.open && !e.target.closest('.viewer img')) viewer.close();
 });
+
+// After a mouse click, leave no focus outline behind when the photo closes.
+viewer.addEventListener('close', () => { if (viewer.classList.contains('mouse')) document.activeElement.blur(); });
 
 // If a photo fails to load, fetch it again, up to three times.
 document.querySelectorAll('.shot img').forEach(img => {
