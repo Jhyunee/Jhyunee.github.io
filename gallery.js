@@ -24,3 +24,12 @@ document.addEventListener('click', e => {
     viewer.showModal();
   } else if (viewer.open && !e.target.closest('.viewer img')) viewer.close();
 });
+
+// If a photo fails to load, fetch it again, up to three times.
+document.querySelectorAll('.shot img').forEach(img => {
+  const src = img.src;
+  let tries = 0;
+  const retry = () => { if (tries < 3) setTimeout(() => { img.src = src + '&retry=' + ++tries; }, 800 * (tries + 1)); };
+  img.addEventListener('error', retry);
+  if (img.complete && !img.naturalWidth) retry();
+});
