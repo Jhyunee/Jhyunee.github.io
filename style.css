@@ -137,14 +137,15 @@ section:target h2 { justify-self: start; align-self: start; background: linear-g
 .shot::before, .shot::after { position: absolute; bottom: 24px; font: 600 11px/18px var(--sans); letter-spacing: .06em; color: #c9a6e0; }
 .shot::before { content: counter(frame); left: 12px; }
 .shot::after { content: "▸ " counter(frame) "A"; left: 50%; }
-.shot img { display: block; width: 100%; height: 225px; object-fit: cover; border-radius: 3px; transition: filter .25s; }
+.shot img { display: block; width: 100%; height: 225px; object-fit: cover; border-radius: 3px; filter: saturate(1) brightness(1); transition: filter .45s ease; }
 button.shot { cursor: zoom-in; }
-.film li p { transition: opacity .25s; }
-/* Hovering a photo brightens it and drains the color from the others. */
+.film li p { transition: opacity .45s ease; }
+/* Hovering a photo brightens it and drains the color from the others.
+   Keep saturate() before brightness() in every rule, or the change will not animate. */
 @media (hover: hover) {
   .film ul:has(button.shot:hover) li:not(:has(button.shot:hover)) img { filter: saturate(.1) brightness(.72); }
   .film ul:has(button.shot:hover) li:not(:has(button.shot:hover)) p { opacity: .4; }
-  button.shot:hover img { filter: brightness(1.1) saturate(1.08); }
+  button.shot:hover img { filter: saturate(1.08) brightness(1.1); }
 }
 button.shot:focus-visible { outline: 2px solid var(--link); outline-offset: -4px; }
 .film p { padding: 12px 12px 0; font: 400 15px/1.7 var(--serif); }
