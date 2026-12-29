@@ -1,4 +1,6 @@
 // Research Tree: a pencil-style tree on the home page.
+// The drawing itself is slow to redraw in Safari, so the page shows ready-made pictures from the
+// tree folder and fades between them. After changing TOPICS or LAYOUTS, make new pictures with tree-bake.html.
 // To add a paper, add a line to "papers" below. Two per topic fit on a wide screen;
 // for a third, or for phones, check the page and adjust the "more" positions in LAYOUTS.
 // "papers" are the international ones drawn on the tree. "also" counts the topic's other
@@ -112,7 +114,7 @@ function drawTree(layout) {
     else if (big) leaves.push(leaf(e[0], e[1], bend + rand(-.3, .3), rand(19, 25) * k ** .4, key));
   }
 
-  const [W, H] = layout.size, k = layout.scale, hits = [], links = [];
+  const [W, H] = layout.size, k = layout.scale, hits = [], links = [], fruits = [];
   branch(layout.leader, 8 * k, .5, 'rest');
   leaves.push(leaf(...layout.leader[3], -1.75, 15 * k ** .4, 'rest'));
   layout.leaderTwigs.forEach(([t, s, l, big]) => twig(layout.leader, t, s, l, 3 * k, 'rest', 1, big));
@@ -129,9 +131,9 @@ function drawTree(layout) {
         branch(c, 5 * k, 1.4, topic.key); a = angle(c, 1); grab += line([0, .25, .5, .75, 1].map(t => point(c, t)));
       }
       const lean = -Math.PI / 2 + (a + Math.PI / 2) * .3; // the pair of leaves points mostly upward
+      fruits.push('<g class="paper" data-t="' + topic.key + '" filter="url(#grain)">' + leaf(end[0], end[1] + 2, lean + .62, 32, '', 'fruit') + leaf(end[0], end[1] + 2, lean - .62, 37, '', 'fruit') + '</g>');
       links.push('<a href="publications.html#' + paper.id + '" class="paper" data-t="' + topic.key + '" data-p="' + paper.id + '" aria-label="' + paper.name + ', ' + paper.venue + '">'
         + '<rect x="' + (end[0] - 62) + '" y="' + (end[1] - 72) + '" width="124" height="86" fill="transparent"/>'
-        + '<g filter="url(#grain)">' + leaf(end[0], end[1] + 2, lean + .62, 32, '', 'fruit') + leaf(end[0], end[1] + 2, lean - .62, 37, '', 'fruit') + '</g>'
         + '<text x="' + end[0] + '" y="' + (end[1] - 56) + '"><tspan class="name">' + paper.name + '</tspan><tspan x="' + end[0] + '" dy="17">' + paper.venue + '</tspan></text></a>');
     });
     const tw = Math.max(...topic.label.map(s => s.length)) * 9.5; // tap area around the label
@@ -149,16 +151,19 @@ function drawTree(layout) {
     const r = rand(-1, 1), x = cx + r * Math.abs(r) ** .3 * spread, y = gy + rand(1, 14) * (1 - Math.abs(r) * .6), l = rand(8, 30) * k;
     ground.push('<path d="M' + n(x - l) + ' ' + n(y + rand(-1, 1)) + 'Q' + n(x) + ' ' + n(y - rand(0, 3)) + ' ' + n(x + l) + ' ' + n(y) + '"/>');
   }
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Research topics and papers drawn as a tree">'
+  const open = '<svg viewBox="0 0 ' + W + ' ' + H + '"';
+  const art = open + '>'
     + '<defs><filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" result="d"/>'
     + '<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.7" result="g"/><feComposite in="d" in2="g" operator="in"/></filter>'
     + '<filter id="grain" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.5" result="g"/><feComposite in="SourceGraphic" in2="g" operator="in"/></filter></defs>'
     + '<g class="outline" filter="url(#pencil)">' + outline.join('') + '</g>'
     + '<g class="fill">' + fill.join('') + '</g>'
-    + '<g class="bark" filter="url(#pencil)">' + bark.join('') + '</g><g class="ground" filter="url(#pencil)">' + ground.join('') + '</g><g>' + leaves.join('') + '</g>'
-    + hits.join('') + links.join('') + '</svg>';
+    + '<g class="bark" filter="url(#pencil)">' + bark.join('') + '</g><g class="ground" filter="url(#pencil)">' + ground.join('') + '</g><g>' + leaves.join('') + '</g>' + fruits.join('') + '</svg>';
+  const labels = open + ' role="group" aria-label="Research topics and papers drawn as a tree">' + hits.join('') + links.join('') + '</svg>';
+  return { art, labels };
 }
 
+if (document.querySelector('.tree-caption')) {
 const box = document.querySelector('.tree'), caption = document.querySelector('.tree-caption');
 const hint = caption.textContent;
 let pinned = null, leaving, swapping, nextCaption;
@@ -196,7 +201,7 @@ function show(key, paperId) {
     el.classList.toggle('on', !!on);
     el.classList.toggle('off', !!topic && !on);
   });
-  box.classList.toggle('active', !!topic);
+  box.querySelectorAll('img[data-state]').forEach(img => img.classList.toggle('show', !!topic && img.dataset.state === key));
   if (!topic) return say(hint);
   const strong = document.createElement('strong');
   strong.textContent = paper ? paper.title : topic.label.join(' ');
@@ -220,6 +225,11 @@ box.addEventListener('click', e => { const el = e.target.closest('.topic'); if (
 box.addEventListener('keydown', e => { const el = e.target.closest('.topic'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pin(el.dataset.t); } });
 
 const small = matchMedia('(max-width: 720px)');
-const render = () => { box.innerHTML = drawTree(small.matches ? LAYOUTS.narrow : LAYOUTS.wide); show(pinned); };
+const render = () => {
+  const name = small.matches ? 'narrow' : 'wide', picture = state => '<img src="tree/' + name + '-' + state + '.webp?v=1" alt="" decoding="async"';
+  box.innerHTML = '<div class="stage">' + picture('rest') + '>' + TOPICS.map(t => picture(t.key) + ' data-state="' + t.key + '">').join('') + drawTree(LAYOUTS[name]).labels + '</div>';
+  show(pinned);
+};
 small.addEventListener('change', render);
 render();
+}

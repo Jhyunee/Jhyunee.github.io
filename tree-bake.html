@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Tree pictures</title>
+<!-- Draws the tree so it can be saved as a picture. Not linked from the site.
+     Open tree-bake.html?layout=wide&state=rest and screenshot .tree for each picture in the tree folder.
+     layout: wide or narrow. state: rest, or a topic key from tree.js. -->
+<style>
+body { margin: 0; background: #fff; }
+.tree svg { display: block; width: 100%; }
+.tree .paper.off { opacity: .3; }
+:root { --link: #6a3d8c; }
+.tree .outline path { fill: none; stroke: #85788b; stroke-width: 2.4; stroke-linejoin: round; }
+.tree .fill path { fill: #fdfbfe; }
+.tree .bark path, .tree .ground path { fill: none; stroke: #a497aa; stroke-width: .9; stroke-linecap: round; }
+.tree .outline .on { stroke: var(--link); }
+.tree .bark .on { stroke: #a277c0; }
+.tree .outline .off { stroke: #d9d1dd; }
+.tree .bark .off { stroke: #ebe5ee; }
+.tree .blade { fill: #fff; stroke: #b3a8b8; stroke-width: .8; stroke-linejoin: round; }
+.tree .hatch, .tree .vein, .tree .rib { fill: none; stroke: #cdc4d1; stroke-width: .5; stroke-linecap: round; }
+.tree .vein { stroke-width: .6; }
+.tree .rib { stroke: #b3a8b8; stroke-width: .8; }
+.tree .leaf.on > g { transform: scale(1.2); }
+.tree .leaf.on .blade { fill: #f0e2f8; stroke: var(--link); }
+.tree .leaf.on path:not(.blade) { stroke: #8a58ad; }
+.tree .leaf.off path { stroke: #ddd5e1; }
+.tree .fruit .blade { fill: #f6effb; stroke: #a483bf; stroke-width: 1; }
+.tree .fruit path:not(.blade) { stroke: #b899ce; }
+.tree .fruit .hatch { stroke-width: .5; }
+.tree .fruit .rib { stroke-width: 1; }
+.tree .on .fruit .blade { fill: #e8d5f4; stroke: var(--link); }
+.tree .on .fruit path:not(.blade) { stroke: #8a58ad; }
+.tree .on .fruit > g { transform: scale(1.1); }
+</style>
+</head>
+<body>
+<div class="tree"></div>
+<script src="tree.js?v=4"></script>
+<script>
+const q = new URLSearchParams(location.search), layout = q.get('layout') || 'wide', state = q.get('state') || 'rest';
+const tree = document.querySelector('.tree');
+tree.style.width = (layout === 'wide' ? 720 : 525) + 'px';
+tree.innerHTML = drawTree(LAYOUTS[layout]).art;
+if (state !== 'rest') tree.querySelectorAll('[data-t]').forEach(el => el.classList.add(el.dataset.t === state ? 'on' : 'off'));
+</script>
+</body>
+</html>

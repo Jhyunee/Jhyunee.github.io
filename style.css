@@ -80,31 +80,11 @@ section:target h2 { justify-self: start; align-self: start; background: linear-g
 .pubs li:target { background: #f8f3fb; box-shadow: 0 0 0 0.875rem #f8f3fb; border-radius: 2px; }
 
 #branches { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-.tree svg { display: block; width: 100%; max-width: 60rem; margin: 0 auto; height: auto; }
-.tree path, .tree text, .tree tspan { transition: fill .25s, stroke .25s, opacity .25s; }
-.tree .outline path { fill: none; stroke: #85788b; stroke-width: 2.4; stroke-linejoin: round; }
-.tree .fill path { fill: #fdfbfe; }
-.tree .bark path, .tree .ground path { fill: none; stroke: #a497aa; stroke-width: .9; stroke-linecap: round; }
-.tree .outline .on { stroke: var(--link); }
-.tree .bark .on { stroke: #a277c0; }
-.tree .outline .off { stroke: #d9d1dd; }
-.tree .bark .off { stroke: #ebe5ee; }
-.tree .blade { fill: #fff; stroke: #b3a8b8; stroke-width: .8; stroke-linejoin: round; }
-.tree .hatch, .tree .vein, .tree .rib { fill: none; stroke: #cdc4d1; stroke-width: .5; stroke-linecap: round; }
-.tree .vein { stroke-width: .6; }
-.tree .rib { stroke: #b3a8b8; stroke-width: .8; }
-.tree .leaf > g, .tree .fruit > g { transition: transform .35s; }
-.tree .leaf.on > g { transform: scale(1.2); }
-.tree .leaf.on .blade { fill: #f0e2f8; stroke: var(--link); }
-.tree .leaf.on path:not(.blade) { stroke: #8a58ad; }
-.tree .leaf.off path { stroke: #ddd5e1; }
-.tree .fruit .blade { fill: #f6effb; stroke: #a483bf; stroke-width: 1; }
-.tree .fruit path:not(.blade) { stroke: #b899ce; }
-.tree .fruit .hatch { stroke-width: .5; }
-.tree .fruit .rib { stroke-width: 1; }
-.tree .on .fruit .blade { fill: #e8d5f4; stroke: var(--link); }
-.tree .on .fruit path:not(.blade) { stroke: #8a58ad; }
-.tree .on .fruit > g { transform: scale(1.1); }
+.stage { position: relative; max-width: 60rem; margin: 0 auto; }
+.stage svg { position: relative; display: block; width: 100%; height: auto; }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage img[data-state] { opacity: 0; transition: opacity .3s ease; will-change: opacity; }
+.stage img.show { opacity: 1; }
 .tree text { font: 400 15px var(--sans); fill: var(--soft); text-anchor: middle; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
 .tree .name { font-weight: 600; font-size: 16px; fill: var(--ink); }
 .tree .topic text { font: 700 17px var(--serif); fill: var(--link); }
